@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <base target="_top">
+  <style>
+    /* 核心美學與極致垂直響應式系統 */
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text-main: #1d1d1f;
+      --text-muted: #86868b;
+      --border: #d2d2d7;
+      --accent: #0071e3;
+      --danger: #ff3b30;
+      --radius: 12px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .logo { font-weight: 600; font-size: 20px; letter-spacing: -0.5px; }
+    .nav { display: flex; gap: 24px; width: 100%; overflow-x: auto; }
+    .nav-item {
+      cursor: pointer; color: var(--text-muted); font-weight: 500; font-size: 15px;
+      padding-bottom: 8px; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.3s;
+    }
+    .nav-item.active { color: var(--text-main); border-bottom: 2px solid var(--text-main); }
+    
+    .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 24px;
+      margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05);
+    }
+    h2 { font-size: 18px; font-weight: 600; margin: 0 0 24px 0; letter-spacing: -0.3px; }
+    h3 { font-size: 14px; font-weight: 600; color: var(--text-muted); margin: 0 0 16px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .input-group { margin-bottom: 20px; width: 100%; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 8px; }
+    input, textarea, select {
+      width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px;
+      box-sizing: border-box; font-size: 16px; background-color: #fafafa; color: var(--text-main);
+      transition: border-color 0.2s, background-color 0.2s; appearance: none;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background-color: #ffffff; }
+    
+    .btn-group { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      background: transparent; border: 1px solid var(--border); color: var(--text-main);
+      padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 15px;
+      transition: background 0.2s; width: 100%; text-align: center;
+    }
+    button:hover { background: #f0f0f0; }
+    button.primary { background: var(--text-main); color: #fff; border: none; }
+    button.primary:hover { background: #333333; }
+    button.accent { background: var(--accent); color: #fff; border: none; }
+    button.accent:hover { background: #005bb5; }
+    button.danger { border-color: var(--danger); color: var(--danger); }
+    button.danger:hover { background: #fff0f0; }
+    @media (min-width: 600px) { button { width: auto; } }
+    
+    .picker-item {
+      display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 12px; background: #ffffff;
+    }
+    .picker-header { display: flex; align-items: flex-start; gap: 12px; }
+    .picker-header input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex-shrink: 0; }
+    .picker-content { flex: 1; }
+    .picker-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .picker-desc { font-size: 13px; color: var(--text-muted); }
+
+    /* 動態資庫管理列表 (手風琴) */
+    .lib-list-container { margin-top: 24px; border-top: 1px dashed var(--border); padding-top: 16px; }
+    .lib-item-card { background: #fafafa; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+    .lib-item-header { padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: 14px; }
+    .lib-item-header:hover { background: #f0f0f0; }
+    .lib-item-body { padding: 16px; border-top: 1px solid var(--border); display: none; background: #ffffff; }
+    
+    .a4-wrapper { margin-top: 40px; }
+    .a4-page {
+      background: #ffffff; width: 100%; max-width: 210mm; min-height: 297mm; padding: 8% 6%;
+      margin: 0 auto 30px auto; box-shadow: 0 4px 20px rgba(0,0,0,0.08); box-sizing: border-box; position: relative;
+    }
+    .a4-section { margin-bottom: 32px; }
+    .a4-title { text-align: center; border-bottom: 2px solid var(--text-main); padding-bottom: 16px; margin-bottom: 32px; font-size: 22px; }
+    .a4-heading { font-size: 15px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    table.a4-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+    table.a4-table th { border-bottom: 2px solid var(--text-main); padding: 12px 8px; text-align: left; }
+    table.a4-table td { border-bottom: 1px solid var(--border); padding: 12px 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">報價特助 Pro</div>
+    <div class="nav">
+      <div class="nav-item active" onclick="switchTab('tab-quote', this)">報價操作</div>
+      <div class="nav-item" onclick="switchTab('tab-library', this)">資庫設定</div>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <div id="tab-quote" class="tab-content">
+      
+      <div class="card">
+        <h2>系統操作</h2>
+        <div class="input-group">
+          <label>報價單 ID (讀取歷史記錄使用)</label>
+          <input type="text" id="quote-id" placeholder="留白則建立新單...">
+        </div>
+        <div class="btn-group">
+          <button onclick="loadHistory()">讀取記錄</button>
+          <button onclick="saveDraft()">背景儲存草稿</button>
+          <button onclick="clearForm()">清空表單</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>對談靈魂捕捉</h2>
+        <div class="input-group">
+          <label>雙方洽談語音逐字稿 (選填)</label>
+          <textarea id="q-transcript" rows="5" placeholder="貼上會議語音逐字稿..."></textarea>
+        </div>
+        <div class="input-group">
+          <label>洽談重點筆記 (選填)</label>
+          <textarea id="q-notes" rows="5" placeholder="紀錄客戶痛點、要求與備註..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>客戶資訊 (甲方)</h2>
+        <div class="input-group"><label>客戶/公司名</label><input type="text" id="cli-company" oninput="updatePreview()"></div>
+        <div class="input-group"><label>身分證/統一編號</label><input type="text" id="cli-tax"></div>
+        <div class="input-group"><label>代表人</label><input type="text" id="cli-rep"></div>
+        <div class="input-group"><label>聯繫人</label><input type="text" id="cli-contact" oninput="updatePreview()"></div>
+        <div class="input-group"><label>聯繫電話</label><input type="text" id="cli-phone"></div>
+        <div class="input-group"><label>聯繫地址</label><input type="text" id="cli-address"></div>
+        <div class="input-group"><label>Email (必填供寄發報價單)</label><input type="email" id="cli-email"></div>
+      </div>
+
+      <div class="card">
+        <h2>產品服務挑選</h2>
+        <div class="input-group">
+          <label>選擇幣別</label>
+          <select id="q-currency" onchange="updatePreview()">
+            <option>新台幣</option><option>美金</option><option>人民幣</option><option>歐元</option>
+          </select>
+        </div>
+        <div id="product-picker-area"></div>
+      </div>
+
+      <div class="card">
+        <h2>收款帳戶與連結挑選</h2>
+        <div id="bank-picker-area"></div>
+        <div id="paylink-picker-area" style="margin-top: 16px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>約定條款撰寫</h2>
+        <div id="terms-picker-area" style="margin-bottom: 24px;"></div>
+        <button class="accent" onclick="triggerAI()" style="margin-bottom: 24px;">由 AI 專業律師撰寫 15 條條款</button>
+        <div class="input-group">
+          <label>最終產出條約 (可手動編修)</label>
+          <textarea id="q-ai-terms" rows="12" placeholder="AI 產出之條款將顯示於此..." oninput="updatePreview()"></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="border: 1px solid var(--text-main);">
+        <h2>最終確認</h2>
+        <button class="primary" onclick="exportQuote()">產出 PDF 報價單並寄發 Email</button>
+      </div>
+
+      <div class="a4-wrapper">
+        <div style="text-align: center; margin-bottom: 16px; font-weight: 600;">即時 A4 預覽區</div>
+        <div id="pdfContent">
+          
+          <div class="a4-page">
+            <div class="a4-title" id="prev-my-title">專屬報價單</div>
+            
+            <div class="a4-section">
+              <div class="a4-heading">甲方 (委託方)</div>
+              <div style="font-weight: 600; font-size: 16px;" id="prev-cli-company">公司名稱：</div>
+              <div style="margin-top: 4px;" id="prev-cli-contact">聯繫人：</div>
+            </div>
+            
+            <div class="a4-section">
+              <div class="a4-heading">乙方 (執行方)</div>
+              <div style="font-weight: 600; font-size: 16px;" id="prev-my-company">公司名稱：</div>
+              <div style="margin-top: 4px;" id="prev-my-contact">聯繫人：</div>
+            </div>
+
+            <div class="a4-section">
+              <div class="a4-heading">服務費用明細</div>
+              <table class="a4-table">
+                <thead><tr><th>項目 (簡介/備註)</th><th>單價</th><th>數量</th><th>小計</th></tr></thead>
+                <tbody id="prev-table-body"></tbody>
+              </table>
+              <div style="text-align: right; margin-top: 16px; font-size: 14px;">
+                <div>未稅總計：<span id="prev-subtotal">0</span></div>
+                <div style="margin-top: 4px;">稅額 (5%)：<span id="prev-tax">0</span></div>
+                <div style="margin-top: 12px; font-size: 18px; font-weight: 600;">總報價 (含稅)：<span id="prev-total">0</span> <span id="prev-currency">新台幣</span></div>
+              </div>
+            </div>
+
+            <div class="a4-section">
+              <div class="a4-heading">匯款與付款資訊</div>
+              <div id="prev-bank-info" style="font-size: 14px; white-space: pre-wrap; margin-bottom: 16px;"></div>
+              <div id="prev-paylink-info" style="font-size: 14px; white-space: pre-wrap;"></div>
+            </div>
+          </div>
+
+          <div class="a4-page">
+            <div class="a4-section">
+              <div class="a4-heading">約定條款</div>
+              <div id="prev-terms-content" style="font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 40px;"></div>
+            </div>
+            
+            <div class="a4-section">
+              <div class="a4-heading">雙方簽章確認</div>
+              <div style="margin-top: 24px; border-top: 1px solid var(--text-main); padding-top: 16px; margin-bottom: 40px;">
+                <div style="font-weight: 600;">甲方簽章：</div>
+                <div style="height: 100px;"></div>
+                <div style="font-size: 13px; color: var(--text-muted);">日期：</div>
+              </div>
+              <div style="border-top: 1px solid var(--text-main); padding-top: 16px;">
+                <div style="font-weight: 600;">乙方簽章：</div>
+                <div id="prev-my-seals" style="height: 100px; display: flex; align-items: center; gap: 16px;"></div>
+                <div style="font-size: 13px; color: var(--text-muted);">日期：</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div id="tab-library" class="tab-content" style="display:none;">
+      
+      <div class="card">
+        <h2>系統核心設定</h2>
+        <input type="hidden" id="lib-api-row">
+        <div class="input-group"><label>GEMINI_API_KEY</label><input type="password" id="lib-api-key"></div>
+        <button onclick="saveLib('API_KEY')">寫入資庫</button>
+        <div id="list-API_KEY" class="lib-list-container"></div>
+      </div>
+
+      <div class="card">
+        <h2>我方資料設定</h2>
+        <input type="hidden" id="lib-my-row">
+        <div class="input-group"><label>報價單標題 (標頭)</label><input type="text" id="lib-my-title"></div>
+        <div class="input-group"><label>公司名稱</label><input type="text" id="lib-my-company"></div>
+        <div class="input-group"><label>統一編號</label><input type="text" id="lib-my-tax"></div>
+        <div class="input-group"><label>代表人</label><input type="text" id="lib-my-rep"></div>
+        <div class="input-group"><label>聯繫人</label><input type="text" id="lib-my-contact"></div>
+        <div class="input-group"><label>聯繫電話</label><input type="text" id="lib-my-phone"></div>
+        <div class="input-group"><label>Email</label><input type="email" id="lib-my-email"></div>
+        <div class="input-group"><label>聯繫地址</label><input type="text" id="lib-my-address"></div>
+        <h3>圖檔建檔設定</h3>
+        <div class="input-group"><label>公司大章 (去背 URL)</label><input type="text" id="lib-img-big"></div>
+        <div class="input-group"><label>公司小章 (URL)</label><input type="text" id="lib-img-small"></div>
+        <div class="input-group"><label>發票章 (URL)</label><input type="text" id="lib-img-inv"></div>
+        <div class="input-group"><label>簽約人簽名 (去背 URL)</label><input type="text" id="lib-img-sign"></div>
+        <button onclick="saveLib('我方資料')">寫入資庫</button>
+        <div id="list-我方資料" class="lib-list-container"></div>
+      </div>
+
+      <div class="card">
+        <h2>產品服務建置</h2>
+        <input type="hidden" id="lib-prod-row">
+        <div class="input-group"><label>大項類別</label><input type="text" id="lib-prod-cat"></div>
+        <div class="input-group"><label>名稱</label><input type="text" id="lib-prod-name"></div>
+        <div class="input-group"><label>簡介</label><textarea id="lib-prod-intro" rows="3"></textarea></div>
+        <div class="input-group"><label>備註</label><textarea id="lib-prod-note" rows="3"></textarea></div>
+        <div class="input-group"><label>單位 (如：次、時、式)</label><input type="text" id="lib-prod-unit"></div>
+        <div class="input-group"><label>單價</label><input type="number" id="lib-prod-price"></div>
+        <button onclick="saveLib('產品服務')">寫入資庫</button>
+        <div id="list-產品服務" class="lib-list-container"></div>
+      </div>
+
+      <div class="card">
+        <h2>銀行帳戶建置</h2>
+        <input type="hidden" id="lib-bank-row">
+        <div class="input-group"><label>銀行代碼與名稱</label><input type="text" id="lib-bank-code"></div>
+        <div class="input-group"><label>戶名</label><input type="text" id="lib-bank-name"></div>
+        <div class="input-group"><label>帳號</label><input type="text" id="lib-bank-acc"></div>
+        <div class="input-group"><label>圖片 URL</label><input type="text" id="lib-bank-img"></div>
+        <button onclick="saveLib('銀行帳戶')">寫入資庫</button>
+        <div id="list-銀行帳戶" class="lib-list-container"></div>
+      </div>
+
+      <div class="card">
+        <h2>付款連結建置</h2>
+        <input type="hidden" id="lib-paylink-row">
+        <div class="input-group"><label>使用用途</label><input type="text" id="lib-pay-purpose"></div>
+        <div class="input-group"><label>連結名稱</label><input type="text" id="lib-pay-name"></div>
+        <div class="input-group"><label>連結 URL</label><input type="text" id="lib-pay-url"></div>
+        <button onclick="saveLib('付款連結')">寫入資庫</button>
+        <div id="list-付款連結" class="lib-list-container"></div>
+      </div>
+
+      <div class="card">
+        <h2>約定條款模組建置</h2>
+        <input type="hidden" id="lib-term-row">
+        <div class="input-group"><label>類型名稱</label><input type="text" id="lib-term-type"></div>
+        <div class="input-group"><label>方向與風險規避要求</label><textarea id="lib-term-dir" rows="3"></textarea></div>
+        <div class="input-group"><label>精確條文內容 (一字不漏寫入)</label><textarea id="lib-term-exact" rows="4"></textarea></div>
+        <button onclick="saveLib('約定條款')">寫入資庫</button>
+        <div id="list-約定條款" class="lib-list-container"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // 核心設定：請貼上你部署後的 GAS Web App URL
+    // ==========================================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbywMOk27gik3mrnHz88QqDNwzYIbrspvkdHyrytBZpkoCOVX__62xUWgazJQ4BGU2hIlg/exec"; 
+
+    let globalLibrary = [];
+    let mySystemData = { title:'專屬報價單', company:'', rep:'', contact:'', phone:'', address:'', email:'', seals:{} };
+
+    window.onload = () => {
+      loadLibraryData();
+      loadFromLocalStorage();
+      setupLocalStorageListeners();
+    };
+
+    /**
+     * [前端核心] 負責與 GAS 後端溝通的共用函式
+     * 使用 async/await，並將 Content-Type 設為 text/plain 完美避開 CORS 錯誤
+     */
+    async function callBackend(actionName, payloadData = {}) {
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8", // 關鍵：使用 text/plain 避免跨域 OPTIONS 預檢錯誤
+          },
+          body: JSON.stringify({
+            action: actionName,
+            data: payloadData
+          })
+        });
+
+        const result = await response.json();
+        
+        // 如果後端回傳自定義錯誤，丟出給外層 catch 攔截
+        if (result.status === 'error') {
+          throw new Error(result.message);
+        }
+        
+        return result.data;
+      } catch (error) {
+        // 在這裡優雅地攔截所有錯誤，用 alert 提示，不產生紅字 console error
+        alert("系統連線發生狀況：" + error.message);
+        return null; // 回傳 null 代表中斷後續操作
+      }
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(id).style.display = 'block';
+      el.classList.add('active');
+    }
+
+    // ------------------------------------------
+    // localStorage 動態儲存與讀取邏輯
+    // ------------------------------------------
+    function setupLocalStorageListeners() {
+      const inputs = document.querySelectorAll('#tab-quote input[type="text"], #tab-quote input[type="email"], #tab-quote textarea, #tab-quote select');
+      inputs.forEach(input => {
+        input.addEventListener('input', saveToLocalStorage);
+        input.addEventListener('change', saveToLocalStorage);
+      });
+    }
+
+    function saveToLocalStorage() {
+      const draft = {};
+      const inputs = document.querySelectorAll('#tab-quote input[type="text"], #tab-quote input[type="email"], #tab-quote textarea, #tab-quote select');
+      inputs.forEach(input => {
+         draft[input.id] = input.value;
+      });
+      localStorage.setItem('quoteAppDraftData', JSON.stringify(draft));
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem('quoteAppDraftData');
+        if(saved) {
+          const draft = JSON.parse(saved);
+          const inputs = document.querySelectorAll('#tab-quote input[type="text"], #tab-quote input[type="email"], #tab-quote textarea, #tab-quote select');
+          inputs.forEach(input => {
+             if(draft[input.id] !== undefined) {
+               input.value = draft[input.id];
+             }
+          });
+          updatePreview();
+        }
+      } catch(e) {
+        // 不產生 console error
+      }
+    }
+
+    // ------------------------------------------
+    // 資庫建置邏輯 (改寫為 async/await)
+    // ------------------------------------------
+    async function saveLib(type) {
+      const payload = { type: type };
+      
+      if(type === 'API_KEY') {
+        payload.apiKey = document.getElementById('lib-api-key').value;
+        payload.rowIndex = document.getElementById('lib-api-row').value;
+      }
+      if(type === '我方資料') {
+        payload.myQuoteTitle = document.getElementById('lib-my-title').value;
+        payload.myCompany = document.getElementById('lib-my-company').value;
+        payload.myTaxId = document.getElementById('lib-my-tax').value;
+        payload.myRep = document.getElementById('lib-my-rep').value;
+        payload.myContact = document.getElementById('lib-my-contact').value;
+        payload.myPhone = document.getElementById('lib-my-phone').value;
+        payload.myEmail = document.getElementById('lib-my-email').value;
+        payload.myAddress = document.getElementById('lib-my-address').value;
+        payload.myBigSeal = document.getElementById('lib-img-big').value;
+        payload.mySmallSeal = document.getElementById('lib-img-small').value;
+        payload.myInvoiceSeal = document.getElementById('lib-img-inv').value;
+        payload.mySign = document.getElementById('lib-img-sign').value;
+        payload.rowIndex = document.getElementById('lib-my-row').value;
+      }
+      if(type === '產品服務') {
+        payload.prodCat = document.getElementById('lib-prod-cat').value;
+        payload.prodName = document.getElementById('lib-prod-name').value;
+        payload.prodIntro = document.getElementById('lib-prod-intro').value;
+        payload.prodNote = document.getElementById('lib-prod-note').value;
+        payload.prodUnit = document.getElementById('lib-prod-unit').value;
+        payload.prodPrice = document.getElementById('lib-prod-price').value;
+        payload.rowIndex = document.getElementById('lib-prod-row').value;
+      }
+      if(type === '銀行帳戶') {
+        payload.bankCode = document.getElementById('lib-bank-code').value;
+        payload.bankName = document.getElementById('lib-bank-name').value;
+        payload.bankAccount = document.getElementById('lib-bank-acc').value;
+        payload.bankImg = document.getElementById('lib-bank-img').value;
+        payload.rowIndex = document.getElementById('lib-bank-row').value;
+      }
+      if(type === '付款連結') {
+        payload.payPurpose = document.getElementById('lib-pay-purpose').value;
+        payload.payName = document.getElementById('lib-pay-name').value;
+        payload.payUrl = document.getElementById('lib-pay-url').value;
+        payload.rowIndex = document.getElementById('lib-paylink-row').value;
+      }
+      if(type === '約定條款') {
+        payload.termType = document.getElementById('lib-term-type').value;
+        payload.termDir = document.getElementById('lib-term-dir').value;
+        payload.termExact = document.getElementById('lib-term-exact').value;
+        payload.rowIndex = document.getElementById('lib-term-row').value;
+      }
+
+      const btn = event.currentTarget;
+      const originalText = btn.innerText;
+      btn.innerText = "寫入中...";
+      btn.disabled = true;
+
+      const response = await callBackend('saveToLibrary', payload);
+      
+      btn.disabled = false;
+      if (response && response.status === 'success') {
+        btn.innerText = "寫入成功";
+        setTimeout(() => btn.innerText = originalText, 2000);
+        document.querySelectorAll(`#tab-library input[type="text"], #tab-library input[type="email"], #tab-library input[type="password"], #tab-library input[type="number"], #tab-library textarea, #tab-library input[type="hidden"]`).forEach(el => el.value = '');
+        loadLibraryData();
+      } else {
+        btn.innerText = originalText;
+      }
+    }
+
+    async function deleteLib(sheetName, rowIndex) {
+      if(!confirm("確定要刪除此筆資料嗎？")) return;
+      const response = await callBackend('deleteFromLibrary', { sheetName: sheetName, rowIndex: rowIndex });
+      if (response && response.status === 'success') {
+        loadLibraryData();
+      }
+    }
+
+    function editLib(type, index) {
+      const item = globalLibrary[index];
+      if(type === 'API_KEY') {
+        document.getElementById('lib-api-row').value = item.rowIndex;
+        document.getElementById('lib-api-key').value = item['GEMINI_API_KEY'];
+      }
+      if(type === '我方資料') {
+        document.getElementById('lib-my-row').value = item.rowIndex;
+        document.getElementById('lib-my-title').value = item['我方_報價單標題'];
+        document.getElementById('lib-my-company').value = item['我方_公司名'];
+        document.getElementById('lib-my-tax').value = item['我方_統編'];
+        document.getElementById('lib-my-rep').value = item['我方_代表人'];
+        document.getElementById('lib-my-contact').value = item['我方_聯繫人'];
+        document.getElementById('lib-my-phone').value = item['我方_電話'];
+        document.getElementById('lib-my-email').value = item['我方_Email'];
+        document.getElementById('lib-my-address').value = item['我方_地址'];
+        document.getElementById('lib-img-big').value = item['我方_大章URL'];
+        document.getElementById('lib-img-small').value = item['我方_小章URL'];
+        document.getElementById('lib-img-inv').value = item['我方_發票章URL'];
+        document.getElementById('lib-img-sign').value = item['我方_簽名URL'];
+      }
+      if(type === '產品服務') {
+        document.getElementById('lib-prod-row').value = item.rowIndex;
+        document.getElementById('lib-prod-cat').value = item['產品_大項類別'];
+        document.getElementById('lib-prod-name').value = item['產品_名稱'];
+        document.getElementById('lib-prod-intro').value = item['產品_簡介'];
+        document.getElementById('lib-prod-note').value = item['產品_備註'];
+        document.getElementById('lib-prod-unit').value = item['產品_單位'];
+        document.getElementById('lib-prod-price').value = item['產品_單價'];
+      }
+      if(type === '銀行帳戶') {
+        document.getElementById('lib-bank-row').value = item.rowIndex;
+        document.getElementById('lib-bank-code').value = item['銀行_代碼與名稱'];
+        document.getElementById('lib-bank-name').value = item['銀行_戶名'];
+        document.getElementById('lib-bank-acc').value = item['銀行_帳號金流'];
+        document.getElementById('lib-bank-img').value = item['銀行_圖片URL'];
+      }
+      if(type === '付款連結') {
+        document.getElementById('lib-paylink-row').value = item.rowIndex;
+        document.getElementById('lib-pay-purpose').value = item['付款_使用用途'];
+        document.getElementById('lib-pay-name').value = item['付款_連結名稱'];
+        document.getElementById('lib-pay-url').value = item['付款_連結URL'];
+      }
+      if(type === '約定條款') {
+        document.getElementById('lib-term-row').value = item.rowIndex;
+        document.getElementById('lib-term-type').value = item['條款_類型'];
+        document.getElementById('lib-term-dir').value = item['條款_方向要求'];
+        document.getElementById('lib-term-exact').value = item['條款_精確內容'];
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleAccordion(el) {
+      const body = el.nextElementSibling;
+      body.style.display = body.style.display === 'block' ? 'none' : 'block';
+    }
+
+    async function loadLibraryData() {
+      const data = await callBackend('getLibraryData');
+      if (data) {
+        globalLibrary = data;
+        renderLibraryLists();
+        renderPickers();
+        extractMyInfo();
+      }
+    }
+
+    function renderLibraryLists() {
+      // (與原本邏輯完全一致，直接保留)
+      const types = ['API_KEY', '我方資料', '產品服務', '銀行帳戶', '付款連結', '約定條款'];
+      types.forEach(type => {
+        const container = document.getElementById(`list-${type}`);
+        if(container) container.innerHTML = '';
+      });
+
+      globalLibrary.forEach((item, index) => {
+        const type = item['資料類型'];
+        const container = document.getElementById(`list-${type}`);
+        if(!container) return;
+
+        let title = '設定紀錄';
+        let detail = '';
+
+        if(type === 'API_KEY') {
+          title = 'API 金鑰設定';
+          detail = `<div style="font-size:13px; color:#666; margin-bottom:12px;">金鑰已安全儲存。更新時間：${item['更新時間']}</div>`;
+        } else if(type === '我方資料') {
+          title = item['我方_報價單標題'] || item['我方_公司名'] || '未命名資料';
+          detail = `<div style="font-size:13px; color:#666; margin-bottom:12px;">公司：${item['我方_公司名']}<br>代表人：${item['我方_代表人']}</div>`;
+        } else if(type === '產品服務') {
+          title = item['產品_名稱'] || '未命名產品';
+          detail = `<div style="font-size:13px; color:#666; margin-bottom:12px;">單價：${item['產品_單價']} / ${item['產品_單位']}<br>大類：${item['產品_大項類別']}</div>`;
+        } else if(type === '銀行帳戶') {
+          title = item['銀行_代碼與名稱'] || '未命名銀行';
+          detail = `<div style="font-size:13px; color:#666; margin-bottom:12px;">戶名：${item['銀行_戶名']}<br>帳號：${item['銀行_帳號金流']}</div>`;
+        } else if(type === '付款連結') {
+          title = item['付款_連結名稱'] || '未命名連結';
+          detail = `<div style="font-size:13px; color:#666; margin-bottom:12px;">用途：${item['付款_使用用途']}<br>URL：${item['付款_連結URL']}</div>`;
+        } else if(type === '約定條款') {
+          title = item['條款_類型'] || '未命名條款';
+          detail = `<div style="font-size:13px; color:#666; margin-bottom:12px;">方向：${item['條款_方向要求']}</div>`;
+        }
+
+        container.innerHTML += `
+          <div class="lib-item-card">
+            <div class="lib-item-header" onclick="toggleAccordion(this)">
+              <span>${title}</span><span>+</span>
+            </div>
+            <div class="lib-item-body">
+              ${detail}
+              <div class="btn-group">
+                <button onclick="editLib('${type}', ${index})">載入編輯</button>
+                <button class="danger" onclick="deleteLib('${item.sheetName}', ${item.rowIndex})">刪除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function extractMyInfo() {
+      // (與原本邏輯完全一致，直接保留)
+      const myInfos = globalLibrary.filter(x => x['資料類型'] === '我方資料');
+      if (myInfos.length > 0) {
+        const latest = myInfos[myInfos.length - 1];
+        mySystemData = {
+          title: latest['我方_報價單標題'] || '專屬報價單',
+          company: latest['我方_公司名'], contact: latest['我方_聯繫人'],
+          seals: {
+            big: latest['我方_大章URL'], small: latest['我方_小章URL'],
+            inv: latest['我方_發票章URL'], sign: latest['我方_簽名URL']
+          }
+        };
+        updatePreview();
+      }
+    }
+
+    function renderPickers() {
+      // (與原本邏輯完全一致，直接保留)
+      const prodArea = document.getElementById('product-picker-area');
+      const bankArea = document.getElementById('bank-picker-area');
+      const payArea = document.getElementById('paylink-picker-area');
+      const termArea = document.getElementById('terms-picker-area');
+      prodArea.innerHTML = ''; bankArea.innerHTML = ''; payArea.innerHTML = ''; termArea.innerHTML = '';
+
+      globalLibrary.forEach(item => {
+        if(item['資料類型'] === '產品服務' && item['產品_名稱']) {
+          prodArea.innerHTML += `
+            <div class="picker-item">
+              <div class="picker-header">
+                <input type="checkbox" class="chk-prod" data-name="${item['產品_名稱']}" data-price="${item['產品_單價']}" data-unit="${item['產品_單位']}" data-intro="${item['產品_簡介']}" data-note="${item['產品_備註']}" onchange="toggleQty(this); updatePreview();">
+                <div class="picker-content">
+                  <div class="picker-title">${item['產品_名稱']} <span style="color:var(--text-muted); font-size:13px; font-weight:normal;">(${item['產品_大項類別']})</span></div>
+                  <div class="picker-desc">單價：${item['產品_單價']} / ${item['產品_單位']}</div>
+                </div>
+              </div>
+              <div class="qty-container" style="display:none; margin-top:12px;">
+                <label>需求數量</label>
+                <input type="number" class="inp-qty" value="1" min="1" oninput="updatePreview()">
+              </div>
+            </div>`;
+        }
+        if(item['資料類型'] === '銀行帳戶' && item['銀行_代碼與名稱']) {
+          bankArea.innerHTML += `
+            <div class="picker-item">
+              <div class="picker-header">
+                <input type="checkbox" class="chk-bank" data-code="${item['銀行_代碼與名稱']}" data-name="${item['銀行_戶名']}" data-acc="${item['銀行_帳號金流']}" onchange="updatePreview()">
+                <div class="picker-content">
+                  <div class="picker-title">${item['銀行_代碼與名稱']}</div>
+                  <div class="picker-desc">戶名：${item['銀行_戶名']}</div>
+                </div>
+              </div>
+            </div>`;
+        }
+        if(item['資料類型'] === '付款連結' && item['付款_連結名稱']) {
+          payArea.innerHTML += `
+            <div class="picker-item">
+              <div class="picker-header">
+                <input type="checkbox" class="chk-paylink" data-purpose="${item['付款_使用用途']}" data-name="${item['付款_連結名稱']}" data-url="${item['付款_連結URL']}" onchange="updatePreview()">
+                <div class="picker-content">
+                  <div class="picker-title">${item['付款_連結名稱']}</div>
+                  <div class="picker-desc">用途：${item['付款_使用用途']}</div>
+                </div>
+              </div>
+            </div>`;
+        }
+        if(item['資料類型'] === '約定條款' && item['條款_類型']) {
+          termArea.innerHTML += `
+            <div class="picker-item">
+              <div class="picker-header">
+                <input type="checkbox" class="chk-term" data-dir="${item['條款_方向要求']}" data-exact="${item['條款_精確內容']}">
+                <div class="picker-content">
+                  <div class="picker-title">${item['條款_類型']}</div>
+                  <div class="picker-desc">${item['條款_方向要求']}</div>
+                </div>
+              </div>
+            </div>`;
+        }
+      });
+    }
+
+    function toggleQty(checkbox) {
+      const container = checkbox.closest('.picker-item').querySelector('.qty-container');
+      container.style.display = checkbox.checked ? 'block' : 'none';
+    }
+
+    // ------------------------------------------
+    // 報價操作與預覽邏輯
+    // ------------------------------------------
+    function updatePreview() {
+      // (與原本邏輯完全一致，直接保留)
+      document.getElementById('prev-my-title').innerText = mySystemData.title;
+      document.getElementById('prev-cli-company').innerText = "公司名稱：" + (document.getElementById('cli-company').value || '');
+      document.getElementById('prev-cli-contact').innerText = "聯繫人：" + (document.getElementById('cli-contact').value || '');
+      document.getElementById('prev-my-company').innerText = "公司名稱：" + mySystemData.company;
+      document.getElementById('prev-my-contact').innerText = "聯繫人：" + mySystemData.contact;
+      
+      document.getElementById('prev-currency').innerText = document.getElementById('q-currency').value;
+      
+      let tbody = '', total = 0;
+      document.querySelectorAll('.chk-prod:checked').forEach(chk => {
+        const qty = parseInt(chk.closest('.picker-item').querySelector('.inp-qty').value) || 1;
+        const price = parseFloat(chk.dataset.price) || 0;
+        const sub = price * qty;
+        total += sub;
+        
+        let metaHtml = '';
+        if(chk.dataset.intro) metaHtml += `簡介：${chk.dataset.intro}<br>`;
+        if(chk.dataset.note) metaHtml += `備註：${chk.dataset.note}`;
+
+        tbody += `<tr>
+          <td>* ${chk.dataset.name} *<br><span style="font-size:12px; color:var(--text-muted);">${metaHtml}</span></td>
+          <td>${price.toLocaleString()}</td>
+          <td>${qty} ${chk.dataset.unit}</td>
+          <td>${sub.toLocaleString()}</td>
+        </tr>`;
+      });
+      document.getElementById('prev-table-body').innerHTML = tbody;
+      
+      const tax = Math.round(total * 0.05);
+      document.getElementById('prev-subtotal').innerText = total.toLocaleString();
+      document.getElementById('prev-tax').innerText = tax.toLocaleString();
+      document.getElementById('prev-total').innerText = (total + tax).toLocaleString();
+
+      let banks = '';
+      document.querySelectorAll('.chk-bank:checked').forEach(chk => {
+        banks += `銀行：${chk.dataset.code}\n戶名：${chk.dataset.name}\n帳號：${chk.dataset.acc}\n\n`;
+      });
+      document.getElementById('prev-bank-info').innerText = banks;
+
+      let payLinksHtml = '';
+      document.querySelectorAll('.chk-paylink:checked').forEach(chk => {
+        payLinksHtml += `使用用途：${chk.dataset.purpose}\n連結名稱：${chk.dataset.name}\n付款連結：${chk.dataset.url}\n\n`;
+      });
+      document.getElementById('prev-paylink-info').innerText = payLinksHtml;
+
+      document.getElementById('prev-terms-content').innerText = document.getElementById('q-ai-terms').value;
+
+      let sealsHtml = '';
+      if(mySystemData.seals.big) sealsHtml += `<img src="${mySystemData.seals.big}" style="height:80px;">`;
+      if(mySystemData.seals.small) sealsHtml += `<img src="${mySystemData.seals.small}" style="height:60px;">`;
+      if(mySystemData.seals.sign) sealsHtml += `<img src="${mySystemData.seals.sign}" style="height:60px;">`;
+      document.getElementById('prev-my-seals').innerHTML = sealsHtml;
+    }
+
+    async function triggerAI() {
+      const keys = globalLibrary.filter(x => x['資料類型'] === 'API_KEY');
+      const apiKey = keys.length > 0 ? keys[keys.length-1]['GEMINI_API_KEY'] : '';
+      
+      let combinedDir = '', combinedExact = '';
+      document.querySelectorAll('.chk-term:checked').forEach(chk => {
+        if(chk.dataset.dir) combinedDir += chk.dataset.dir + "\n";
+        if(chk.dataset.exact) combinedExact += chk.dataset.exact + "\n";
+      });
+
+      const payload = {
+        apiKey: apiKey,
+        transcript: document.getElementById('q-transcript').value,
+        notes: document.getElementById('q-notes').value,
+        directions: combinedDir,
+        exactTerms: combinedExact
+      };
+
+      const btn = event.currentTarget;
+      btn.innerText = "AI 律師撰寫中...";
+      btn.disabled = true;
+
+      const aiText = await callBackend('generateAITerms', payload);
+      
+      btn.disabled = false;
+      btn.innerText = "由 AI 專業律師撰寫 15 條條款";
+      
+      if (aiText) {
+        document.getElementById('q-ai-terms').value = aiText;
+        saveToLocalStorage();
+        updatePreview();
+      }
+    }
+
+    function collectFormData() {
+      const myInfos = globalLibrary.filter(x => x['資料類型'] === '我方資料');
+      const latestMy = myInfos.length > 0 ? myInfos[myInfos.length-1] : {};
+
+      const products = Array.from(document.querySelectorAll('.chk-prod:checked')).map(chk => ({
+        name: chk.dataset.name,
+        qty: chk.closest('.picker-item').querySelector('.inp-qty').value
+      }));
+
+      const banks = Array.from(document.querySelectorAll('.chk-bank:checked')).map(chk => ({
+        code: chk.dataset.code, name: chk.dataset.name, acc: chk.dataset.acc
+      }));
+
+      const payLinks = Array.from(document.querySelectorAll('.chk-paylink:checked')).map(chk => ({
+        purpose: chk.dataset.purpose, name: chk.dataset.name, url: chk.dataset.url
+      }));
+
+      return {
+        quoteId: document.getElementById('quote-id').value,
+        myQuoteTitle: mySystemData.title,
+        myCompany: latestMy['我方_公司名']||'', myTaxId: latestMy['我方_統編']||'', myRep: latestMy['我方_代表人']||'',
+        myContact: latestMy['我方_聯繫人']||'', myPhone: latestMy['我方_電話']||'', myAddress: latestMy['我方_地址']||'', myEmail: latestMy['我方_Email']||'',
+        myBigSeal: latestMy['我方_大章URL']||'', mySmallSeal: latestMy['我方_小章URL']||'', myInvoiceSeal: latestMy['我方_發票章URL']||'', mySign: latestMy['我方_簽名URL']||'',
+        clientCompany: document.getElementById('cli-company').value,
+        clientTaxId: document.getElementById('cli-tax').value,
+        clientRep: document.getElementById('cli-rep').value,
+        clientContact: document.getElementById('cli-contact').value,
+        clientPhone: document.getElementById('cli-phone').value,
+        clientAddress: document.getElementById('cli-address').value,
+        clientEmail: document.getElementById('cli-email').value,
+        currency: document.getElementById('q-currency').value,
+        products: products, banks: banks, payLinks: payLinks,
+        transcript: document.getElementById('q-transcript').value,
+        notes: document.getElementById('q-notes').value,
+        aiTerms: document.getElementById('q-ai-terms').value,
+        htmlContent: document.getElementById('pdfContent').innerHTML
+      };
+    }
+
+    async function saveDraft() {
+      const data = collectFormData();
+      const btn = event.currentTarget;
+      btn.innerText = "儲存中...";
+      btn.disabled = true;
+
+      const res = await callBackend('saveQuoteDraft', data);
+      
+      btn.disabled = false;
+      btn.innerText = "背景儲存草稿";
+      
+      if (res && res.status === 'success') {
+        document.getElementById('quote-id').value = res.quoteId;
+        saveToLocalStorage();
+        alert("草稿已儲存！");
+      }
+    }
+
+    async function exportQuote() {
+      const email = document.getElementById('cli-email').value;
+      if(!email) { alert("請填寫客戶 Email！"); return; }
+      
+      const data = collectFormData();
+      const btn = event.currentTarget;
+      const originalText = btn.innerText;
+      btn.innerText = "PDF 產出與發送中...";
+      btn.disabled = true;
+
+      const res = await callBackend('finalizeQuoteAndEmail', data);
+      
+      btn.disabled = false;
+      btn.innerText = originalText;
+      
+      if (res && res.status === 'success') {
+        document.getElementById('quote-id').value = res.quoteId;
+        saveToLocalStorage();
+        alert("報價單已成功產出 PDF 並寄發！");
+      }
+    }
+
+    function clearForm() {
+      if(confirm('確定清空？')) {
+        document.querySelectorAll('#tab-quote input[type="text"], #tab-quote input[type="email"], #tab-quote textarea').forEach(el => el.value = '');
+        document.querySelectorAll('.chk-prod, .chk-bank, .chk-paylink, .chk-term').forEach(el => { el.checked = false; if(el.onchange) el.onchange(); });
+        localStorage.removeItem('quoteAppDraftData');
+        updatePreview();
+      }
+    }
+
+    async function loadHistory() {
+      const qid = document.getElementById('quote-id').value;
+      if(!qid) return alert('請輸入報價單 ID');
+      
+      const res = await callBackend('loadQuoteHistory', { quoteId: qid });
+      
+      if (res) {
+        if(res.status === 'success') {
+          const d = res.data;
+          document.getElementById('cli-company').value = d['客戶_公司名'];
+          document.getElementById('cli-tax').value = d['客戶_統編'];
+          document.getElementById('cli-rep').value = d['客戶_代表人'];
+          document.getElementById('cli-contact').value = d['客戶_聯繫人'];
+          document.getElementById('cli-phone').value = d['客戶_電話'];
+          document.getElementById('cli-address').value = d['客戶_地址'];
+          document.getElementById('cli-email').value = d['客戶_Email'];
+          document.getElementById('q-currency').value = d['幣別'];
+          document.getElementById('q-transcript').value = d['語音逐字稿'];
+          document.getElementById('q-notes').value = d['洽談筆記'];
+          document.getElementById('q-ai-terms').value = d['最終AI產出條約'];
+          saveToLocalStorage();
+          updatePreview();
+          alert('讀取成功');
+        } else {
+          alert(res.message);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
